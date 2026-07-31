@@ -6,6 +6,7 @@ import com.adi.naukri.report.ReportWriter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.adi.naukri.api.AccountInput;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -58,7 +59,7 @@ class JobOrchestratorAbortTest {
             private volatile Thread runnerThread;
 
             @Override
-            public List<StepResult> run(String email, String password,
+            public List<StepResult> run(String email, String name, String password,
                                         AutomationRunMode mode, AutomatorConfig cfg,
                                         PlaywrightSession session, ManualLoginGate gate,
                                         StepListener listener) {
@@ -101,9 +102,9 @@ class JobOrchestratorAbortTest {
             if (e instanceof JobEvent.RunStopped) stopped.countDown();
         });
 
-        JobRequest req = new JobRequest(
-                List.of("slow@test.com"), "pw", false, false,
-                tempDir.toString(), null);
+        List<AccountInput> accounts = List.of(new AccountInput("slow@test.com", "SlowUser", "pw"));
+	JobRequest req = new JobRequest(accounts, "jobName", false, false,
+                                tempDir.toString(), "param2", "param3", 0L);
 
         JobHandle handle = orchestrator.start(req);
 

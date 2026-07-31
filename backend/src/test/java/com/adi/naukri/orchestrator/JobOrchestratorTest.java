@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.adi.naukri.api.AccountInput;
 
 import java.nio.file.Path;
 import java.time.Duration;
@@ -39,7 +40,7 @@ class JobOrchestratorTest {
 
     /** Fake automator that instantly returns all-OK step results. */
     private static Automator fakeOk() {
-        return (email, password, mode, cfg, session, gate, listener) -> {
+        return (email, name, password, mode, cfg, session, gate, listener) -> {
             List<StepResult> steps = new ArrayList<>();
             for (AutomationStep s : AutomationStep.values()) {
                 listener.onStepStarted(s);
@@ -106,10 +107,13 @@ class JobOrchestratorTest {
     // -----------------------------------------------------------------------
     @Test
     void threeAccountsAllOk_publishesFullEventSequenceAndWritesReport() throws Exception {
-        List<String> emails = List.of("a@a.com", "b@b.com", "c@c.com");
-        JobRequest req = new JobRequest(
-                emails, "secret", false, false,
-                tempDir.toString(), null);
+        List<AccountInput> accounts = List.of(
+    		new AccountInput("a@a.com", "UserA", "secret"),
+    		new AccountInput("b@b.com", "UserB", "secret"),
+   	        new AccountInput("c@c.com", "UserC", "secret")
+	);
+	JobRequest req = new JobRequest(accounts, "jobName", false, false,
+                                tempDir.toString(), "param2", "param3", 0L);
 
         List<JobEvent> events = new CopyOnWriteArrayList<>();
         CountDownLatch done = new CountDownLatch(1);
