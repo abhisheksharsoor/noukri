@@ -18,10 +18,13 @@ const e2eMockUrl = e2eMockArg ? e2eMockArg.slice('--e2e-mock='.length) : null;
  * In dev, falls back to the local backend/target jar.
  */
 function spawnBackend() {
-  const resourcesPath = process.resourcesPath || path.join(__dirname, '..');
-  const javaExe = 'java';
-  const jar = path.join(resourcesPath, 'backend', 'naukri-be.jar');
+  const isDev = !app.isPackaged;
 
+  const jar = isDev
+    ? path.join(__dirname, '..', 'backend', 'target', 'naukri-be.jar')
+    : path.join(process.resourcesPath, 'backend', 'naukri-be.jar');
+  const javaExe = 'java';
+  
   const child = spawn(javaExe, ['-jar', jar, '--server.port=0'], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
